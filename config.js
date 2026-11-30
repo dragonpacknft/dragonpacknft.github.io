@@ -3,11 +3,11 @@
    DEPLOY DAY: set the five addresses below. Every page on the
    site reads from this one file — nothing else needs editing.
    ============================================================ */
-const PACK_ADDRESS     = "TBD_NOT_DEPLOYED"; // PACK — the sealed-pack ERC-721
-const PRIZE_ADDRESS    = "TBD_NOT_DEPLOYED"; // DRAGON PACK — the dragon ERC-721 (deployed BY the PACK contract; read it from PACK.prizeCollection() after deploy)
-const TOKEN_ADDRESS    = "TBD_NOT_DEPLOYED"; // PACK — the ERC-20 token
-const MARKET_ADDRESS   = "TBD_NOT_DEPLOYED"; // PACK MARKET — escrow marketplace
-const STAKING_ADDRESS  = "TBD_NOT_DEPLOYED"; // PACK STAKING — dragon staking
+const PACK_ADDRESS     = "0x293FAfc4d08CcE6Bf5b31366A7eB575DebF2C2A5"; // PACK — the sealed-pack ERC-721
+const PRIZE_ADDRESS    = "0x041409250FF6886C2a3eC36710fC0d3F52FB8abF"; // DRAGON PACK — the dragon ERC-721 (deployed BY the PACK contract; read it from PACK.prizeCollection() after deploy)
+const TOKEN_ADDRESS    = "0xc911C79b90b088202D524BA37Ff6DD25bBabeF48"; // PACK — the ERC-20 token
+const MARKET_ADDRESS   = "0xdb8a9E7F78b3BaAEa75d0C56Ac54984fc9ceda4e"; // PACK MARKET — escrow marketplace
+const STAKING_ADDRESS  = "0xefd5A0f9cE0960142De84e7aC85d46F416Bd1Ad1"; // PACK STAKING — dragon staking
 
 const ADDRS = {
   pack: PACK_ADDRESS,
