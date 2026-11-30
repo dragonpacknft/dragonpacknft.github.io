@@ -376,3 +376,26 @@ input[type=number]:focus,select:focus{outline:none;border-color:var(--acc);box-s
 .listing .lseller{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-bottom:12px;word-break:break-all}
 .xlink{display:inline-flex;align-items:center;color:var(--dim);transition:color .2s,transform .2s}
 .xlink:hover{color:var(--acc);transform:translateY(-1px)}
+
+/* ---------- live activity feed ---------- */
+.act-row{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line-soft)}
+.act-row:last-child{border-bottom:none}
+.act-badge{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+  padding:4px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;flex:0 0 auto;min-width:86px;text-align:center}
+.act-badge.mint{color:var(--acc)}
+.act-badge.open{color:#ff9a5c}
+.act-badge.stake{color:var(--r-legendary)}
+.act-badge.unstake{color:#e0a458}
+.act-badge.claim{color:var(--ok)}
+.act-badge.list{color:var(--r-rare)}
+.act-badge.buy{color:#7be3c3}
+.act-badge.cancel{color:var(--bad)}
+.act-badge.transfer{color:var(--dim)}
+.act-main{flex:1 1 auto;min-width:0}
+.act-text{font-size:15px;color:var(--dim)}
+.act-text b{color:var(--ink)}
+.act-text .chip{vertical-align:1px}
+.act-meta{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:2px}
+.act-tx{font-family:var(--mono);font-size:12px;color:var(--dim);text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.act-tx:hover{color:var(--acc)}
+@media(max-width:560px){.act-badge{min-width:0}.act-row{gap:10px}}

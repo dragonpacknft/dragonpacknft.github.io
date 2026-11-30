@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity — DRAGON PACK</title>
+<meta name="description" content="Live on-chain activity for DRAGON PACK: every mint, open, stake, claim and market trade across the PACK contracts on BNB Chain, read straight from the chain.">
+<link rel="canonical" href="https://dragonpacknft.github.io/activity.html">
+<meta property="og:url" content="https://dragonpacknft.github.io/activity.html">
+<meta property="og:site_name" content="DRAGON PACK">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-activity">
+<div class="wrap">
+
+  <header class="bar">
+    <a class="brand" href="index.html">DRAGON <span>PACK</span></a>
+    <nav>
+      <a href="mint.html">Mint</a>
+      <a href="open.html">Open</a>
+      <a href="dragons.html">Dragons</a>
+      <a href="stake.html">Stake</a>
+      <a href="market.html">Market</a>
+      <a href="activity.html" class="active">Activity</a>
+      <a href="contracts.html">Contracts</a>
+    </nav>
+    <div class="net">BNB CHAIN · PACK <b data-addr-short="pack">—</b></div>
+    <button class="btn ghost connectBtn" type="button">Connect Wallet</button>
+      <a class="xlink" href="https://x.com/Naughty_DRG" target="_blank" rel="noopener" aria-label="DRAGON PACK on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z"/></svg></a>
+  </header>
+
+  <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./activity</span><span class="hint">live from BSC · refreshes on its own</span></div>
+      <div class="pane">
+        <h2>Everything the hoard has done</h2>
+        <p>Every <b>mint</b>, <b>open</b>, <b>stake</b>, <b>claim</b> and <b>market trade</b> across the
+        PACK contracts, read <b>directly from BNB Chain</b> by your browser — no server, no indexer,
+        nothing curated. If it happened on-chain, it lands here within a block or two.</p>
+        <div id="activityFeed" data-limit="60" style="margin-top:10px"></div>
+        <div class="fineprint">One row per action: an open shows the dragon it hatched and its PACK bonus; escrow and vault moves are folded into the action that caused them, so nothing is double-counted. Tap <b>tx ↗</b> on any row to verify it on BscScan.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>DRAGON PACK · BNB Chain</span>
+    <a class="xlink" href="https://x.com/Naughty_DRG" target="_blank" rel="noopener" aria-label="DRAGON PACK on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z"/></svg></a>
+    <span>PACK contract: <span data-addr-short="pack">—</span></span>
+    <span>Free mint · NFT + token inside · Not financial advice</span>
+  </footer>
+
+</div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="abis.js"></script>
+<script src="wallet.js"></script>
+<script src="activity.js"></script>
+</body>
+</html>

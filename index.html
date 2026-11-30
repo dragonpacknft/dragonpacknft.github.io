@@ -21,6 +21,7 @@
       <a href="dragons.html">Dragons</a>
       <a href="stake.html">Stake</a>
       <a href="market.html">Market</a>
+      <a href="activity.html">Activity</a>
       <a href="contracts.html">Contracts</a>
     </nav>
     <div class="net">BNB CHAIN · PACK <b data-addr-short="pack">—</b></div>
@@ -121,6 +122,18 @@
     </div>
   </div>
 
+  <div class="section">
+    <h3>Latest activity</h3>
+    <div class="console">
+      <div class="pane" style="padding:14px 22px 18px">
+        <div id="activityFeed" data-limit="6"></div>
+        <div class="row" style="margin-top:14px">
+          <a class="btn ghost" href="activity.html">View all activity</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <span>DRAGON PACK · BNB Chain</span>
     <a class="xlink" href="https://x.com/Naughty_DRG" target="_blank" rel="noopener" aria-label="DRAGON PACK on X"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644Z"/></svg></a>
@@ -130,5 +143,7 @@
 
 </div>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="activity.js"></script>
 </body>
 </html>
