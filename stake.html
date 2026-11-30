@@ -7,7 +7,7 @@
 <meta name="description" content="Stake DRAGON PACK dragon NFTs to earn the PACK token: Common 1/day, Rare 3/day, Epic 10/day, Legendary 30/day. Claim any time, unstake any time.">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-stake">
 <div class="wrap">
 
   <header class="bar">
@@ -25,9 +25,62 @@
 
   <div class="prelaunch">PRE-LAUNCH — the staking contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
 
+  <div class="vault-hero">
+    <div class="vault-art rise">
+      <div class="glow"></div>
+      <img src="dragon-legendary.webp" alt="Legendary dragon guarding the vault">
+      <div class="vault-strip">
+        <button class="vthumb common on" type="button" data-rarity="Common" data-rate="1" title="Common — 1 PACK/day"><img src="dragon-common.webp" alt="Common dragon"></button>
+        <button class="vthumb rare" type="button" data-rarity="Rare" data-rate="3" title="Rare — 3 PACK/day"><img src="dragon-rare.webp" alt="Rare dragon"></button>
+        <button class="vthumb epic" type="button" data-rarity="Epic" data-rate="10" title="Epic — 10 PACK/day"><img src="dragon-epic.webp" alt="Epic dragon"></button>
+        <button class="vthumb legendary" type="button" data-rarity="Legendary" data-rate="30" title="Legendary — 30 PACK/day"><img src="dragon-legendary.webp" alt="Legendary dragon"></button>
+      </div>
+    </div>
+    <div class="rise" style="animation-delay:.12s">
+      <div class="kicker">PACK Staking · The Vault</div>
+      <h1>The Dragon<br><span class="gold">Vault.</span></h1>
+      <p class="lede">Park a <b>DRAGON PACK</b> dragon in the staking vault and it earns the
+      <b>PACK token</b> every second it sits there — <b>1 to 30 PACK a day</b> depending on
+      rarity. Rewards accrue continuously, not in epochs: <b>claim any time</b> without
+      unstaking, and <b>unstake any time</b> — unstaking automatically claims everything the
+      dragon has earned. Tap a dragon above to preview its rate in the simulator below.</p>
+    </div>
+  </div>
+
   <div class="section">
-    <div class="console">
-      <div class="chead"><span class="cmd">$ ./stake</span><span class="hint">dragons in · PACK out</span></div>
+    <div class="sim">
+      <h2>Earnings simulator</h2>
+      <p class="lede2">Pick a rarity, a herd size and a timeframe — the estimate updates live,
+      straight from the launch rates. <b>Rates stack per dragon</b>: stake five dragons, earn
+      five rates at once.</p>
+      <div class="rbtns" id="simRarities">
+        <button class="rbtn common on" type="button" data-rarity="Common" data-rate="1">Common · 1/day</button>
+        <button class="rbtn rare" type="button" data-rarity="Rare" data-rate="3">Rare · 3/day</button>
+        <button class="rbtn epic" type="button" data-rarity="Epic" data-rate="10">Epic · 10/day</button>
+        <button class="rbtn legendary" type="button" data-rarity="Legendary" data-rate="30">Legendary · 30/day</button>
+      </div>
+      <div class="sim-grid">
+        <div>
+          <label for="simCount">Dragons staked <span class="val" id="simCountVal">1</span></label>
+          <input type="range" id="simCount" min="1" max="50" step="1" value="1">
+        </div>
+        <div>
+          <label for="simDays">Days staked <span class="val" id="simDaysVal">30</span></label>
+          <input type="range" id="simDays" min="1" max="365" step="1" value="30">
+        </div>
+      </div>
+      <div class="sim-out">
+        <div><div class="k">Per day</div><div class="v"><span id="simPerDay">1</span> <small>PACK</small></div></div>
+        <div class="hero"><div class="k">Total over <span id="simDaysEcho">30</span> days</div><div class="v"><span id="simTotal">30</span> <small>PACK</small></div></div>
+        <div><div class="k">Per year</div><div class="v"><span id="simPerYear">365</span> <small>PACK</small></div></div>
+      </div>
+      <div class="sim-note">Estimate only, at the launch rates below — rates are set in the contract and adjustable by the project owner. Rewards are paid from the staking contract's own PACK balance; if the pool ever runs dry, rewards stay credited to you and become claimable when it's refilled.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="console vault">
+      <div class="chead"><span class="cmd">$ ./stake — the vault</span><span class="hint">dragons in · PACK out</span></div>
       <div class="pane">
         <h2>Stake a dragon, earn PACK</h2>
         <p>Park a <b>DRAGON PACK</b> dragon in the staking vault and it earns the <b>PACK token</b>
@@ -82,6 +135,52 @@
 <script>
   wireConsole(["stakeBtn", "claimBtn", "unstakeBtn"], "stakeStatus", STAKING_ADDRESS,
     "Staking opens at launch — contract not deployed yet.");
+
+  /* Earnings simulator — pure JS from the launch rates (1 / 3 / 10 / 30 PACK per day). */
+  (function () {
+    var rate = 1, count = 1, days = 30;
+    var perDayEl = document.getElementById("simPerDay");
+    var totalEl = document.getElementById("simTotal");
+    var perYearEl = document.getElementById("simPerYear");
+    var daysEcho = document.getElementById("simDaysEcho");
+    var countVal = document.getElementById("simCountVal");
+    var daysVal = document.getElementById("simDaysVal");
+    var countIn = document.getElementById("simCount");
+    var daysIn = document.getElementById("simDays");
+    function fmt(n) { return n.toLocaleString("en-US"); }
+    function render() {
+      var perDay = rate * count;
+      perDayEl.textContent = fmt(perDay);
+      totalEl.textContent = fmt(perDay * days);
+      perYearEl.textContent = fmt(perDay * 365);
+      daysEcho.textContent = days;
+      countVal.textContent = count;
+      daysVal.textContent = days;
+    }
+    function setRarity(r, name) {
+      rate = r;
+      document.querySelectorAll("#simRarities .rbtn").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-rarity") === name);
+      });
+      document.querySelectorAll(".vthumb").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-rarity") === name);
+      });
+      render();
+    }
+    document.querySelectorAll("#simRarities .rbtn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setRarity(parseInt(b.getAttribute("data-rate"), 10), b.getAttribute("data-rarity"));
+      });
+    });
+    document.querySelectorAll(".vthumb").forEach(function (b) {
+      b.addEventListener("click", function () {
+        setRarity(parseInt(b.getAttribute("data-rate"), 10), b.getAttribute("data-rarity"));
+      });
+    });
+    countIn.addEventListener("input", function () { count = parseInt(countIn.value, 10) || 1; render(); });
+    daysIn.addEventListener("input", function () { days = parseInt(daysIn.value, 10) || 1; render(); });
+    render();
+  })();
 </script>
 </body>
 </html>
