@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dragons — DRAGON PACK</title>
+<meta name="description" content="The DRAGON PACK dragons: four rarities — Common 70%, Rare 20%, Epic 8%, Legendary 2% — with PACK token bonuses of 10/30/100/500 and staking rates of 1/3/10/30 PACK per day.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="bar">
+    <a class="brand" href="index.html">DRAGON <span>PACK</span></a>
+    <nav>
+      <a href="mint.html">Mint</a>
+      <a href="open.html">Open</a>
+      <a href="dragons.html" class="active">Dragons</a>
+      <a href="stake.html">Stake</a>
+      <a href="market.html">Market</a>
+      <a href="contracts.html">Contracts</a>
+    </nav>
+    <div class="net">BNB CHAIN · DRAGONS <b data-addr-short="prize">—</b></div>
+  </header>
+
+  <div class="head" style="grid-template-columns:1fr;padding-bottom:0">
+    <div class="rise">
+      <div class="kicker">The prize collection · DRAGON PACK</div>
+      <h1 style="font-size:clamp(34px,5.4vw,54px)">Four dragons.<br><span class="gold">One is rarer than gold.</span></h1>
+      <p class="lede">Every opened pack hatches exactly one dragon from the <b>DRAGON PACK</b>
+      collection — <b>10,000 dragons</b> in total, one per pack, each a baby treasure-guardian
+      curled around its hoard. The rarity is <b>rolled on-chain at the moment of opening</b> and
+      stored on the token forever: it sets both the <b>PACK token bonus</b> paid at open and the
+      <b>staking rate</b> the dragon earns for life.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="cards">
+      <div class="card">
+        <img src="dragon-common.webp" alt="Common dragon — baby treasure-guardian">
+        <div class="body">
+          <div class="rname">Common <span class="chip common">70%</span></div>
+          <p>The everyday hatch — seven in ten packs. Small hoard, steady earner.</p>
+          <div class="nums">
+            <div><div class="k">Open bonus</div><div class="v">10 PACK</div></div>
+            <div><div class="k">Staking</div><div class="v">1 / day</div></div>
+            <div><div class="k">Expected</div><div class="v">~7,000</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="dragon-rare.webp" alt="Rare dragon — baby treasure-guardian">
+        <div class="body">
+          <div class="rname">Rare <span class="chip rare">20%</span></div>
+          <p>One in five packs. A richer hoard and triple the daily earn of a Common.</p>
+          <div class="nums">
+            <div><div class="k">Open bonus</div><div class="v">30 PACK</div></div>
+            <div><div class="k">Staking</div><div class="v">3 / day</div></div>
+            <div><div class="k">Expected</div><div class="v">~2,000</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="dragon-epic.webp" alt="Epic dragon — baby treasure-guardian">
+        <div class="body">
+          <div class="rname">Epic <span class="chip epic">8%</span></div>
+          <p>Properly scarce — fewer than one in twelve packs, with a ten-fold stake rate.</p>
+          <div class="nums">
+            <div><div class="k">Open bonus</div><div class="v">100 PACK</div></div>
+            <div><div class="k">Staking</div><div class="v">10 / day</div></div>
+            <div><div class="k">Expected</div><div class="v">~800</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="dragon-legendary.webp" alt="Legendary dragon — baby treasure-guardian">
+        <div class="body">
+          <div class="rname">Legendary <span class="chip legendary">2%</span></div>
+          <p>The chase pull — roughly 200 in the entire run, dripping in gold, earning 30 a day.</p>
+          <div class="nums">
+            <div><div class="k">Open bonus</div><div class="v">500 PACK</div></div>
+            <div><div class="k">Staking</div><div class="v">30 / day</div></div>
+            <div><div class="k">Expected</div><div class="v">~200</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Every number, one table</h3>
+    <table>
+      <tr><th>Rarity</th><th>Roll chance</th><th>Open bonus</th><th>Staking rate</th><th>Expected of 10,000</th></tr>
+      <tr><td><b>Common</b></td><td class="pct">70%</td><td><b>10 PACK</b></td><td><b>1 PACK</b> / day</td><td>~7,000</td></tr>
+      <tr><td><b>Rare</b></td><td class="pct">20%</td><td><b>30 PACK</b></td><td><b>3 PACK</b> / day</td><td>~2,000</td></tr>
+      <tr><td><b>Epic</b></td><td class="pct">8%</td><td><b>100 PACK</b></td><td><b>10 PACK</b> / day</td><td>~800</td></tr>
+      <tr><td><b>Legendary</b></td><td class="pct">2%</td><td><b>500 PACK</b></td><td><b>30 PACK</b> / day</td><td>~200</td></tr>
+      <tr class="sub"><td colspan="5">Rarity lives on-chain (rarityOf) — marketplaces and the staking vault read it from the contract, never from metadata.</td></tr>
+    </table>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><div class="n">FACT 01</div><p><b>Born at open, not before.</b> Dragons are minted in the opening transaction itself — there is no pre-minted inventory to inspect, leak or cherry-pick.</p></div>
+    <div class="rule"><div class="n">FACT 02</div><p><b>One artwork per rarity.</b> All Commons share the Common art, and so on — what differs is the roll, the bonus and the earn rate. Clean, readable, honest.</p></div>
+  </div>
+
+  <footer>
+    <span>DRAGON PACK · BNB Chain</span>
+    <span>Dragon contract: <span data-addr-short="prize">—</span></span>
+    <span>Free mint · NFT + token inside · Not financial advice</span>
+  </footer>
+
+</div>
+<script src="config.js"></script>
+</body>
+</html>

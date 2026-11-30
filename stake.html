@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stake — DRAGON PACK</title>
+<meta name="description" content="Stake DRAGON PACK dragon NFTs to earn the PACK token: Common 1/day, Rare 3/day, Epic 10/day, Legendary 30/day. Claim any time, unstake any time.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="bar">
+    <a class="brand" href="index.html">DRAGON <span>PACK</span></a>
+    <nav>
+      <a href="mint.html">Mint</a>
+      <a href="open.html">Open</a>
+      <a href="dragons.html">Dragons</a>
+      <a href="stake.html" class="active">Stake</a>
+      <a href="market.html">Market</a>
+      <a href="contracts.html">Contracts</a>
+    </nav>
+    <div class="net">BNB CHAIN · STAKING <b data-addr-short="staking">—</b></div>
+  </header>
+
+  <div class="prelaunch">PRE-LAUNCH — the staking contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
+
+  <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./stake</span><span class="hint">dragons in · PACK out</span></div>
+      <div class="pane">
+        <h2>Stake a dragon, earn PACK</h2>
+        <p>Park a <b>DRAGON PACK</b> dragon in the staking vault and it earns the <b>PACK token</b>
+        every second it sits there — <b>1 to 30 PACK a day</b> depending on rarity. Rewards accrue
+        continuously, not in epochs: <b>claim any time</b> without unstaking, and <b>unstake any
+        time</b> — unstaking automatically claims everything the dragon has earned.</p>
+        <div class="row">
+          <input type="text" id="dragonId" placeholder="Dragon token ID" inputmode="numeric">
+          <a class="btn" id="stakeBtn" href="#" target="_blank" rel="noopener">Stake on BscScan</a>
+          <a class="btn ghost" id="claimBtn" href="#" target="_blank" rel="noopener">Claim</a>
+          <a class="btn ghost" id="unstakeBtn" href="#" target="_blank" rel="noopener">Unstake</a>
+        </div>
+        <div class="fineprint">Two steps on BscScan: first <b>approve</b> the staking contract on the DRAGON PACK contract's write page, then call <b>stake</b> with your dragon's token ID on the staking contract's write page. The same page hosts <b>claim</b> / <b>claimAll</b> and <b>unstake</b>.</div>
+        <div class="status" id="stakeStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Rates — PACK per day, per staked dragon</h3>
+    <table>
+      <tr><th>Rarity</th><th>Rate</th><th>Per 30 days</th><th>Per year</th></tr>
+      <tr><td><b>Common</b></td><td class="pct">1 PACK / day</td><td>30 PACK</td><td>365 PACK</td></tr>
+      <tr><td><b>Rare</b></td><td class="pct">3 PACK / day</td><td>90 PACK</td><td>1,095 PACK</td></tr>
+      <tr><td><b>Epic</b></td><td class="pct">10 PACK / day</td><td>300 PACK</td><td>3,650 PACK</td></tr>
+      <tr><td><b>Legendary</b></td><td class="pct">30 PACK / day</td><td>900 PACK</td><td>10,950 PACK</td></tr>
+      <tr class="sub"><td colspan="4">Rates stack per dragon — stake five dragons, earn five rates at once. Rarity is read on-chain from the dragon itself.</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>How staking works</h3>
+    <table>
+      <tr><th>Rule</th><th>Detail</th></tr>
+      <tr><td><b>Escrow</b></td><td>Staking moves your dragon into the staking contract for safekeeping. While staked it can't be sold or transferred — unstake first to trade it.</td></tr>
+      <tr><td><b>Accrual</b></td><td>Rewards accrue <b>per second</b> from the moment the stake lands, priced by the dragon's on-chain rarity. No lock-up, no epochs, no minimum stake time.</td></tr>
+      <tr><td><b>Claiming</b></td><td><b>Claim any time</b>, as often as you like, without unstaking (<b>claim</b> per dragon, or <b>claimAll</b> for everything at once).</td></tr>
+      <tr><td><b>Unstaking</b></td><td><b>Unstake any time</b> — the dragon returns to your wallet and its earned rewards are paid out in the same transaction.</td></tr>
+      <tr><td><b>The reward pool</b></td><td>Rewards are paid from the staking contract's own PACK balance, funded from the token supply at launch. If the pool ever runs dry, your rewards <b>stay credited to you</b> and become claimable when it's refilled — accrual is never lost.</td></tr>
+      <tr><td><b>Rates</b></td><td>Rates above are the launch rates, set in the contract and adjustable by the project owner. Your dragon's rarity never changes.</td></tr>
+    </table>
+  </div>
+
+  <footer>
+    <span>DRAGON PACK · BNB Chain</span>
+    <span>Staking contract: <span data-addr-short="staking">—</span></span>
+    <span>Free mint · NFT + token inside · Not financial advice</span>
+  </footer>
+
+</div>
+<script src="config.js"></script>
+<script>
+  wireConsole(["stakeBtn", "claimBtn", "unstakeBtn"], "stakeStatus", STAKING_ADDRESS,
+    "Staking opens at launch — contract not deployed yet.");
+</script>
+</body>
+</html>

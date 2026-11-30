@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mint — DRAGON PACK</title>
+<meta name="description" content="Mint PACK on BNB Chain: first pack free for Binance Agent ID holders, then 0.001 BNB each, max 10 per holder, 10,000 supply.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="bar">
+    <a class="brand" href="index.html">DRAGON <span>PACK</span></a>
+    <nav>
+      <a href="mint.html" class="active">Mint</a>
+      <a href="open.html">Open</a>
+      <a href="dragons.html">Dragons</a>
+      <a href="stake.html">Stake</a>
+      <a href="market.html">Market</a>
+      <a href="contracts.html">Contracts</a>
+    </nav>
+    <div class="net">BNB CHAIN · PACK <b data-addr-short="pack">—</b></div>
+  </header>
+
+  <div class="prelaunch">PRE-LAUNCH — the contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
+
+  <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./mint</span><span class="hint">PACK · ERC-721 · BNB Chain</span></div>
+      <div class="pane">
+        <h2>Mint your packs</h2>
+        <p><b>First pack free for Agent ID holders · then 0.001 BNB each · max 10 per holder.</b>
+        The gate is the Agent ID itself, checked on-chain when you mint — no allowlist form, no
+        sign-up. Claim the free pack first; every pack after that is a flat 0.001 BNB, paid to the
+        project payout wallet in the same transaction.</p>
+        <div class="row">
+          <a class="btn" id="mintBtn" href="#" target="_blank" rel="noopener">Mint on BscScan</a>
+          <a class="btn ghost" data-read="pack" href="#" target="_blank" rel="noopener">View contract</a>
+        </div>
+        <div class="fineprint">Opens the contract's write page on BscScan — call <b>mintFree</b> for your free pack, then <b>mintPaid</b> (send 0.001 BNB) for each extra. The free one costs gas only. Minting with a wallet that holds no Agent ID reverts — that's the gate working.</div>
+        <div class="status" id="mintStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>The mint model, in full</h3>
+    <table>
+      <tr><th>Rule</th><th>Detail</th></tr>
+      <tr><td><b>Gate</b></td><td>Binance <b>Agent ID</b> holders only. Checked on-chain at mint against the Agent ID registry (<b>0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F</b>) — your wallet must hold an Agent ID NFT.</td></tr>
+      <tr><td><b>First pack</b></td><td><b>FREE</b> — one free claim per Agent ID wallet, ever (<b>mintFree</b>). Gas only.</td></tr>
+      <tr><td><b>Packs 2–10</b></td><td>Flat <b>0.001 BNB</b> each (<b>mintPaid</b>) — a fixed BNB price, not oracle-priced. The free claim must be used first.</td></tr>
+      <tr><td><b>Max per holder</b></td><td><b>10 packs</b> per wallet in total, free + paid combined. Hard cap, enforced by the contract.</td></tr>
+      <tr><td><b>Total supply</b></td><td><b>10,000 packs</b>, hard cap. When they're gone, they're gone — the only way in is the <a href="market.html">market</a>.</td></tr>
+      <tr><td><b>The token</b></td><td>Standard <b>ERC-721</b>: sealed packs transfer, gift and trade like any NFT. <b>5% royalty</b> (ERC-2981) on secondary sales that honor it.</td></tr>
+      <tr><td><b>What's inside</b></td><td>Every pack holds the same promise: one <a href="dragons.html"><b>DRAGON PACK dragon NFT</b></a> plus a <b>PACK token bonus</b> — revealed only when you <a href="open.html">open it</a>.</td></tr>
+    </table>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><div class="n">NOTE 01</div><p><b>Sealed is a state, not a promise.</b> A sealed pack's contents don't exist yet — the dragon and its rarity are rolled at the moment of opening, from the previous block's hash. Nobody can peek, pre-roll or cherry-pick.</p></div>
+    <div class="rule"><div class="n">NOTE 02</div><p><b>Trade sealed, or open first.</b> Sealed packs trade on the <a href="market.html">market</a> as they are. Once opened, the pack is gone — what trades then is the dragon.</p></div>
+  </div>
+
+  <footer>
+    <span>DRAGON PACK · BNB Chain</span>
+    <span>PACK contract: <span data-addr-short="pack">—</span></span>
+    <span>Free mint · NFT + token inside · Not financial advice</span>
+  </footer>
+
+</div>
+<script src="config.js"></script>
+<script>
+  wireConsole(["mintBtn"], "mintStatus", PACK_ADDRESS,
+    "Mint opens at launch — contract not deployed yet.");
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contracts — DRAGON PACK</title>
+<meta name="description" content="Every DRAGON PACK contract address: PACK packs, DRAGON PACK dragons, the PACK ERC-20 token (1,000,000,000 supply), PACK MARKET and PACK STAKING — verifiable on BscScan.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="bar">
+    <a class="brand" href="index.html">DRAGON <span>PACK</span></a>
+    <nav>
+      <a href="mint.html">Mint</a>
+      <a href="open.html">Open</a>
+      <a href="dragons.html">Dragons</a>
+      <a href="stake.html">Stake</a>
+      <a href="market.html">Market</a>
+      <a href="contracts.html" class="active">Contracts</a>
+    </nav>
+    <div class="net">BNB CHAIN · CHAIN ID 56</div>
+  </header>
+
+  <div class="prelaunch">PRE-LAUNCH — nothing is deployed yet. Every address below fills in from one config file at launch; until then there is nothing to verify, and any "PACK" contract you find elsewhere is not this project.</div>
+
+  <div class="section">
+    <h3>All contracts — BNB Chain (56)</h3>
+    <table>
+      <tr><th>Contract</th><th>What it is</th><th>Address</th><th></th></tr>
+      <tr>
+        <td><b>PACK</b></td>
+        <td>The sealed packs. ERC-721, 10,000 supply, Agent ID-gated mint, $0.05 opens.</td>
+        <td class="addr" data-addr="pack">TBD</td>
+        <td><a data-read="pack" href="#" target="_blank" rel="noopener">BscScan</a></td>
+      </tr>
+      <tr>
+        <td><b>DRAGON PACK</b></td>
+        <td>The dragons. ERC-721, 10,000 supply, minted only by PACK at open. Deployed by the PACK contract itself — this address is read from <b>PACK.prizeCollection()</b> after launch.</td>
+        <td class="addr" data-addr="prize">TBD</td>
+        <td><a data-read="prize" href="#" target="_blank" rel="noopener">BscScan</a></td>
+      </tr>
+      <tr>
+        <td><b>PACK token</b></td>
+        <td>The ERC-20. Open bonuses + staking rewards. Full spec below.</td>
+        <td class="addr" data-addr="token">TBD</td>
+        <td><a data-read="token" href="#" target="_blank" rel="noopener">BscScan</a></td>
+      </tr>
+      <tr>
+        <td><b>PACK MARKET</b></td>
+        <td>The escrow marketplace for packs and dragons. $0.05 listing fee, 0% commission.</td>
+        <td class="addr" data-addr="market">TBD</td>
+        <td><a data-read="market" href="#" target="_blank" rel="noopener">BscScan</a></td>
+      </tr>
+      <tr>
+        <td><b>PACK STAKING</b></td>
+        <td>The staking vault. Stake dragons, earn PACK daily by rarity.</td>
+        <td class="addr" data-addr="staking">TBD</td>
+        <td><a data-read="staking" href="#" target="_blank" rel="noopener">BscScan</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>The PACK token, in full</h3>
+    <table>
+      <tr><th>Property</th><th>Detail</th></tr>
+      <tr><td><b>Standard</b></td><td>ERC-20 on BNB Chain</td></tr>
+      <tr><td><b>Name / symbol</b></td><td>PACK / PACK</td></tr>
+      <tr><td><b>Decimals</b></td><td>18</td></tr>
+      <tr><td><b>Total supply</b></td><td><b>1,000,000,000 PACK</b> — fixed forever. The entire supply is minted once, to the deployer, in the deployment transaction.</td></tr>
+      <tr><td><b>Minting</b></td><td><b>None.</b> The token has no mint function and no owner — supply can never grow, and nobody can print more.</td></tr>
+      <tr><td><b>What it's for</b></td><td><b>Open bonuses</b> — every pack opened pays 10 / 30 / 100 / 500 PACK by dragon rarity, from the PACK contract's loaded allocation. <b>Staking rewards</b> — staked dragons earn 1 / 3 / 10 / 30 PACK per day from the staking contract's pool.</td></tr>
+      <tr><td><b>Where it lives</b></td><td>Allocations for bonuses and rewards are held by the PACK and PACK STAKING contracts themselves — inspect their token balances on BscScan any time.</td></tr>
+    </table>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><div class="n">VERIFY 01</div><p><b>Trust addresses, not names.</b> "PACK" is a common name. The only real contracts are the ones listed on this page after launch — reached from the official site.</p></div>
+    <div class="rule"><div class="n">VERIFY 02</div><p><b>Everything is inspectable.</b> Mint gates, odds, bonuses, rates and pools all live in the contracts above — if a number on this site ever disagrees with the contract, the contract is the truth.</p></div>
+  </div>
+
+  <footer>
+    <span>DRAGON PACK · BNB Chain</span>
+    <span>PACK contract: <span data-addr-short="pack">—</span></span>
+    <span>Free mint · NFT + token inside · Not financial advice</span>
+  </footer>
+
+</div>
+<script src="config.js"></script>
+</body>
+</html>
