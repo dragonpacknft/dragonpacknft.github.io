@@ -18,16 +18,14 @@ const ADDRS = {
 };
 
 function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a); }
-function bscWrite(a) { return "https://bscscan.com/address/" + a + "#writeContract"; }
 function bscRead(a) { return "https://bscscan.com/address/" + a; }
-function shortAddr(a) { return isAddr(a) ? a.slice(0, 6) + "…" + a.slice(-4) : "not deployed yet"; }
+function shortAddr(a) { return isAddr(a) ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
 
-/* Fill every [data-addr] / [data-addr-short] / [data-read] slot on the
-   page, and reveal .prelaunch notes until PACK is deployed. */
+/* Fill every [data-addr] / [data-addr-short] / [data-read] slot on the page. */
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-addr]").forEach(function (el) {
     var a = ADDRS[el.getAttribute("data-addr")];
-    el.textContent = isAddr(a) ? a : "TBD — set at launch";
+    el.textContent = isAddr(a) ? a : "—";
   });
   document.querySelectorAll("[data-addr-short]").forEach(function (el) {
     el.textContent = shortAddr(ADDRS[el.getAttribute("data-addr-short")]);
@@ -35,24 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-read]").forEach(function (el) {
     el.href = bscRead(ADDRS[el.getAttribute("data-read")]);
   });
-  if (!isAddr(PACK_ADDRESS)) {
-    document.querySelectorAll(".prelaunch").forEach(function (el) { el.style.display = "block"; });
-  }
 });
-
-/* Console pages call this to point their action buttons at the right
-   contract's BscScan write page, and to park a status line while the
-   contract isn't deployed yet. */
-function wireConsole(buttons, statusId, address, statusText) {
-  buttons.forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.href = bscWrite(address);
-  });
-  if (!isAddr(address) && statusId) {
-    var st = document.getElementById(statusId);
-    if (st) st.textContent = statusText;
-  }
-}
 
 /* ============================================================
    Living layer — floating embers, count-up stats, card tilt.

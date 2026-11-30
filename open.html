@@ -24,9 +24,8 @@
       <a href="contracts.html">Contracts</a>
     </nav>
     <div class="net">BNB CHAIN · PACK <b data-addr-short="pack">—</b></div>
+    <button class="btn ghost connectBtn" type="button">Connect Wallet</button>
   </header>
-
-  <div class="prelaunch">PRE-LAUNCH — the contract is not deployed yet. The button below points at a placeholder BscScan link and will go live at launch.</div>
 
   <div class="chipsrow rise">
     <div class="rchip common"><img src="dragon-common.webp" alt="Common dragon"><div><div class="rn">Common</div><div class="rp">70% · +10 PACK</div></div></div>
@@ -45,12 +44,18 @@
         you on the spot — its <b>rarity rolls at that exact moment</b> — and a <b>PACK token
         bonus</b> lands in your wallet alongside it, scaled by the rarity you pulled. There is no
         undo and no re-roll.</p>
+        <div class="stategrid">
+          <span>Opening: <b id="osEnabled">…</b></span>
+          <span>Fee right now: <b id="osFee">…</b></span>
+          <span>Your sealed packs: <b id="osMine">connect wallet</b></span>
+        </div>
+        <div class="toklist" id="myPacks"></div>
         <div class="row">
           <input type="text" id="packId" placeholder="Pack token ID" inputmode="numeric">
-          <a class="btn" id="openBtn" href="#" target="_blank" rel="noopener">Open on BscScan</a>
+          <button class="btn" id="openBtn" type="button">Open pack</button>
         </div>
-        <div class="fineprint">Opens the contract's write page on BscScan — call <b>openPack</b> with your pack's token ID and send the $0.05 fee in BNB (the contract quotes the exact wei amount via <b>openFeeBnb</b> at the live Chainlink rate). Make sure the ID is a pack you own.</div>
-        <div class="status" id="openStatus"></div>
+        <div class="fineprint">Everything happens <b>right here</b>, signed by your own wallet — the button calls <b>openPack</b> and sends the exact fee the contract quotes via <b>openFeeBnb</b> at the live Chainlink rate (any overpay is refunded). Make sure the ID is a pack you own: opening burns it, irreversibly.</div>
+        <div class="status" id="openStatus" data-wallet-status></div>
       </div>
     </div>
   </div>
@@ -106,9 +111,70 @@
 
 </div>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="abis.js"></script>
+<script src="wallet.js"></script>
 <script>
-  wireConsole(["openBtn"], "openStatus", PACK_ADDRESS,
-    "Opening goes live at launch — dragons hatch on the spot, nothing to pre-load.");
+  (function () {
+    var W = window.PackWallet;
+    var btn = document.getElementById("openBtn");
+    var state = { enabled: false, fee: 0n };
+
+    async function refresh() {
+      try {
+        var pack = W.readContract(PACK_ADDRESS, PACK_ABI);
+        state.enabled = await pack.openEnabled();
+        state.fee = await pack.openFeeBnb();
+        document.getElementById("osEnabled").textContent = state.enabled ? "ENABLED" : "not enabled yet";
+        document.getElementById("osFee").textContent = W.fmtBNB(state.fee) + " BNB ($0.05)";
+        btn.disabled = !state.enabled;
+        btn.textContent = state.enabled ? "Open pack" : "Opening not enabled yet";
+        var acct = W.account();
+        var list = document.getElementById("myPacks");
+        if (acct) {
+          var ids = await pack.tokensOfOwner(acct);
+          document.getElementById("osMine").textContent = ids.length.toString();
+          list.innerHTML = "";
+          ids.forEach(function (id) {
+            var d = document.createElement("div");
+            d.className = "tok";
+            var s = document.createElement("span");
+            s.className = "id"; s.textContent = "PACK #" + id.toString();
+            var b = document.createElement("button");
+            b.className = "btn"; b.type = "button"; b.textContent = "Open";
+            b.disabled = !state.enabled;
+            b.addEventListener("click", function () { doOpen(id); });
+            d.appendChild(s); d.appendChild(b);
+            list.appendChild(d);
+          });
+        }
+      } catch (e) { /* leave placeholders */ }
+    }
+
+    async function doOpen(id) {
+      try {
+        var pack = await W.writeContract(PACK_ADDRESS, PACK_ABI);
+        var fee = await pack.openFeeBnb();
+        await W.runTx("openStatus", "Opening pack #" + id.toString(), pack.openPack(id, { value: fee }));
+        W.setStatus("openStatus", "Pack #" + id.toString() + " opened — your dragon has hatched. Check the Dragons page / your wallet ✓", "ok");
+      } catch (e) { if (!document.getElementById("openStatus").textContent) W.setStatus("openStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+
+    document.addEventListener("wallet:connected", refresh);
+    btn.addEventListener("click", async function () {
+      if (!W.account()) {
+        try { await W.connect(); await refresh(); }
+        catch (e) { W.setStatus("openStatus", W.humanError(e), "bad"); }
+        return;
+      }
+      var v = document.getElementById("packId").value.trim();
+      if (!/^\d+$/.test(v)) { W.setStatus("openStatus", "Enter a pack token ID first.", "bad"); return; }
+      doOpen(BigInt(v));
+    });
+
+    refresh();
+  })();
 
   (function () {
     var addr = (typeof PACK_ADDRESS !== "undefined" && PACK_ADDRESS && PACK_ADDRESS !== "TBD_NOT_DEPLOYED")

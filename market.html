@@ -24,9 +24,8 @@
       <a href="contracts.html">Contracts</a>
     </nav>
     <div class="net">BNB CHAIN · MARKET <b data-addr-short="market">—</b></div>
+    <button class="btn ghost connectBtn" type="button">Connect Wallet</button>
   </header>
-
-  <div class="prelaunch">PRE-LAUNCH — the market contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
 
   <div class="stall rise">
     <figure><img src="pack-sealed.webp" alt="Sealed PACK"><figcaption>Sealed packs</figcaption></figure>
@@ -47,24 +46,39 @@
         listing fee doesn't.</p>
 
         <div class="subh">Live listings</div>
-        <div class="market-empty" id="marketListings"><b>No live listings yet.</b><br>
-        The market opens at launch — every pack and dragon listed for sale will show up here.</div>
+        <div class="market-empty" id="marketEmpty"><b>Loading listings…</b></div>
+        <div class="listings" id="marketListings"></div>
 
         <div class="subh">Sell yours</div>
         <div class="row">
+          <select id="listCollection" aria-label="Collection">
+            <option value="pack">PACK (sealed pack)</option>
+            <option value="prize">DRAGON PACK (dragon)</option>
+          </select>
           <input type="text" id="listTokenId" placeholder="Token ID" inputmode="numeric">
           <input type="text" id="listPrice" placeholder="Price (BNB)" inputmode="decimal">
-          <a class="btn" id="listBtn" href="#" target="_blank" rel="noopener">List on BscScan</a>
+          <button class="btn" id="listBtn" type="button">List for sale</button>
         </div>
-        <div class="fineprint">Two steps on BscScan: first <b>approve</b> the market contract on the token's own contract page (PACK or DRAGON PACK), then call <b>list</b> on the market's write page with the token contract, token ID and your price — sending the $0.05 listing fee in BNB with it.</div>
+        <div class="fineprint">Everything happens <b>right here</b>, signed by your own wallet: the page first asks you to <b>approve</b> the market contract for that one token, then calls <b>list</b> with your price — sending the flat $0.05 listing fee in BNB (quoted live by the contract: <b id="feeNow">…</b>). Buy from any listing card above: <b>buy</b> sends the exact asking price, the token lands in your wallet and the seller is paid in full — same transaction, no middleman cut. Your own listings carry a <b>Cancel</b> button.</div>
+        <div class="status" id="marketStatus" data-wallet-status></div>
+      </div>
+    </div>
+  </div>
 
-        <div class="subh">Buy a listing</div>
+  <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./market-by-prompt</span><span class="hint">FOR AI AGENTS · COPY &amp; PASTE</span></div>
+      <div class="pane">
+        <h2>Market by prompt</h2>
+        <p>Let your agent work the board. Copy the block below into your AI agent (with a
+        BNB Chain wallet) and fill in exactly what you want done — a token to list, a listing
+        to buy, a listing to cancel — and it will run just those actions and report back.</p>
+        <pre class="promptbox" id="marketPrompt"></pre>
         <div class="row">
-          <input type="text" id="buyListingId" placeholder="Listing ID" inputmode="numeric">
-          <a class="btn ghost" id="buyBtn" href="#" target="_blank" rel="noopener">Buy on BscScan</a>
+          <button class="btn" id="copyMarketPromptBtn" type="button">Copy the prompt</button>
         </div>
-        <div class="fineprint">Call <b>buy</b> on the market's write page with the listing ID, sending the asking price in BNB. The token lands in your wallet and the seller is paid in full — same transaction, no middleman cut.</div>
-        <div class="status" id="marketStatus"></div>
+        <div class="fineprint">Fill in the List / Buy / Cancel lines where the prompt says — anything left as "none" is skipped. The contract addresses fill in automatically. The prompt never asks your agent to list, buy or cancel anything you didn't name, or to approve unknown contracts.</div>
+        <div class="status" id="marketPromptStatus"></div>
       </div>
     </div>
   </div>
@@ -72,7 +86,7 @@
   <div class="section">
     <h3>How listing works</h3>
     <div class="flow">
-      <div class="step"><div class="n">STEP 01</div><h4>Approve</h4><p>Approve the market contract on your token's contract page — a one-time permission per token.</p></div>
+      <div class="step"><div class="n">STEP 01</div><h4>Approve</h4><p>Approve the market contract for your token, right here on this page — a one-time permission per token.</p></div>
       <div class="step"><div class="n">STEP 02</div><h4>List + $0.05</h4><p>Call <b>list</b> with your price in BNB and the flat <b>$0.05 listing fee</b>. Your token moves into escrow in the market contract.</p></div>
       <div class="step"><div class="n">STEP 03</div><h4>It sells — or not</h4><p>A buyer pays your exact price: <b>you get 100%</b>, the token moves to them, same transaction. No sale, no further cost.</p></div>
       <div class="step"><div class="n">STEP 04</div><h4>Cancel any time</h4><p>Changed your mind? <b>Cancel</b> and the token returns to your wallet immediately. The listing fee is the only thing that stays.</p></div>
@@ -98,9 +112,170 @@
 
 </div>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="abis.js"></script>
+<script src="wallet.js"></script>
 <script>
-  wireConsole(["listBtn", "buyBtn"], "marketStatus", MARKET_ADDRESS,
-    "Market opens at launch — contract not deployed yet.");
+  (function () {
+    var W = window.PackWallet;
+
+    function collName(nft) {
+      if (nft.toLowerCase() === PACK_ADDRESS.toLowerCase()) return "PACK";
+      if (nft.toLowerCase() === PRIZE_ADDRESS.toLowerCase()) return "DRAGON PACK";
+      return "Unknown collection";
+    }
+
+    async function refresh() {
+      var wrap = document.getElementById("marketListings");
+      var empty = document.getElementById("marketEmpty");
+      try {
+        var market = W.readContract(MARKET_ADDRESS, MARKET_ABI);
+        var fee = await market.listingFeeBnb();
+        document.getElementById("feeNow").textContent = W.fmtBNB(fee) + " BNB";
+        var res = await market.getActiveListings(0, 60);
+        var ids = res[0], page = res[1];
+        wrap.innerHTML = "";
+        if (!ids.length) {
+          empty.style.display = "block";
+          empty.innerHTML = "<b>No live listings yet.</b><br>Be the first — list a pack or a dragon below.";
+          return;
+        }
+        empty.style.display = "none";
+        var acct = W.account();
+        ids.forEach(function (id, i) {
+          var L = page[i];
+          var card = document.createElement("div");
+          card.className = "listing";
+          var t = document.createElement("div");
+          t.className = "lt"; t.textContent = "Listing #" + id.toString();
+          var tk = document.createElement("div");
+          tk.className = "ltoken"; tk.textContent = collName(L.nft) + " #" + L.tokenId.toString();
+          var pr = document.createElement("div");
+          pr.className = "lprice"; pr.textContent = W.fmtBNB(L.price) + " BNB";
+          var se = document.createElement("div");
+          se.className = "lseller"; se.textContent = "Seller " + L.seller.slice(0, 6) + "…" + L.seller.slice(-4);
+          card.appendChild(t); card.appendChild(tk); card.appendChild(pr); card.appendChild(se);
+          var mine = acct && L.seller.toLowerCase() === acct.toLowerCase();
+          var b = document.createElement("button");
+          b.className = "btn" + (mine ? " ghost" : "");
+          b.type = "button";
+          b.textContent = mine ? "Cancel listing" : "Buy now";
+          b.addEventListener("click", function () { mine ? doCancel(id) : doBuy(id, L.price); });
+          card.appendChild(b);
+          wrap.appendChild(card);
+        });
+      } catch (e) {
+        empty.style.display = "block";
+        empty.innerHTML = "<b>Couldn't load listings.</b><br>Check your connection and reload the page.";
+      }
+    }
+
+    async function needWallet() {
+      if (W.account()) return true;
+      try { await W.connect(); return true; }
+      catch (e) { W.setStatus("marketStatus", W.humanError(e), "bad"); return false; }
+    }
+
+    async function doBuy(id, price) {
+      if (!(await needWallet())) return;
+      try {
+        var market = await W.writeContract(MARKET_ADDRESS, MARKET_ABI);
+        var fresh = await market.getListing(id);
+        if (!fresh.active) { W.setStatus("marketStatus", "That listing is no longer active.", "bad"); refresh(); return; }
+        await W.runTx("marketStatus", "Buy listing #" + id.toString(), market.buy(id, { value: fresh.price }));
+      } catch (e) { if (!document.getElementById("marketStatus").textContent) W.setStatus("marketStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+
+    async function doCancel(id) {
+      if (!(await needWallet())) return;
+      try {
+        var market = await W.writeContract(MARKET_ADDRESS, MARKET_ABI);
+        await W.runTx("marketStatus", "Cancel listing #" + id.toString(), market.cancel(id));
+      } catch (e) { if (!document.getElementById("marketStatus").textContent) W.setStatus("marketStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+
+    document.addEventListener("wallet:connected", refresh);
+
+    document.getElementById("listBtn").addEventListener("click", async function () {
+      if (!(await needWallet())) return;
+      var coll = document.getElementById("listCollection").value;
+      var nftAddr = coll === "prize" ? PRIZE_ADDRESS : PACK_ADDRESS;
+      var idV = document.getElementById("listTokenId").value.trim();
+      var priceV = document.getElementById("listPrice").value.trim();
+      if (!/^\d+$/.test(idV)) { W.setStatus("marketStatus", "Enter the token ID you want to list.", "bad"); return; }
+      var price;
+      try { price = ethers.parseEther(priceV); } catch (e) { W.setStatus("marketStatus", "Enter a valid price in BNB (e.g. 0.01).", "bad"); return; }
+      if (price <= 0n) { W.setStatus("marketStatus", "Price must be above zero.", "bad"); return; }
+      var tokenId = BigInt(idV);
+      try {
+        var nft = await W.writeContract(nftAddr, coll === "prize" ? PRIZE_ABI : PACK_ABI);
+        var acct = W.account();
+        var approved = await nft.isApprovedForAll(acct, MARKET_ADDRESS);
+        if (!approved) {
+          var ga = await nft.getApproved(tokenId).catch(function () { return null; });
+          if (!ga || ga.toLowerCase() !== MARKET_ADDRESS.toLowerCase()) {
+            await W.runTx("marketStatus", "Approve market for token #" + idV, nft.approve(MARKET_ADDRESS, tokenId));
+          }
+        }
+        var market = await W.writeContract(MARKET_ADDRESS, MARKET_ABI);
+        var fee = await market.listingFeeBnb();
+        await W.runTx("marketStatus", "List token #" + idV, market.list(nftAddr, tokenId, price, { value: fee }));
+        W.setStatus("marketStatus", "Listed ✓ — your token is in escrow on the board above.", "ok");
+      } catch (e) { if (!document.getElementById("marketStatus").textContent) W.setStatus("marketStatus", W.humanError(e), "bad"); }
+      refresh();
+    });
+
+    refresh();
+  })();
+
+  (function () {
+    var market = (typeof MARKET_ADDRESS !== "undefined" && MARKET_ADDRESS) ? MARKET_ADDRESS : "<PACK MARKET contract address — published at launch>";
+    var pack = (typeof PACK_ADDRESS !== "undefined" && PACK_ADDRESS) ? PACK_ADDRESS : "<PACK contract address — published at launch>";
+    var prize = (typeof PRIZE_ADDRESS !== "undefined" && PRIZE_ADDRESS) ? PRIZE_ADDRESS : "<DRAGON PACK contract address — published at launch>";
+    var text =
+"You are an AI agent. Trade on the PACK MARKET for me on BNB Chain.\n" +
+"\n" +
+"Network: BNB Chain (BSC, chain id 56)\n" +
+"PACK MARKET contract: " + market + "\n" +
+"PACK contract (sealed packs): " + pack + "\n" +
+"DRAGON PACK contract (dragons): " + prize + "\n" +
+"\n" +
+"Do ONLY what I filled in — skip any line left as 'none':\n" +
+"LIST: <collection PACK or DRAGON PACK, token ID, price in BNB — or 'none'>\n" +
+"BUY: <listing ID — or 'none'>\n" +
+"CANCEL: <listing ID — or 'none'>\n" +
+"\n" +
+"How the market works:\n" +
+"- Listing escrows my token in the market contract until it sells or I cancel. Each listing costs a flat $0.05 fee in BNB at the live rate: before listing, read listingFeeBnb() on the market contract and send exactly that amount as the call value (a little extra is fine — overpayment is refunded). The fee is NOT refunded if I cancel.\n" +
+"- Before listing, the market contract must be approved for that token on the token's own contract: call approve(" + market + ", tokenId) there — approve ONLY the market contract above, ONLY for the token I named.\n" +
+"- Then call list(tokenContract, tokenId, price) on the market contract, with the fee as value. The price is my asking price in BNB.\n" +
+"- Buying: read the listing first with getListing(listingId) on the market contract, then call buy(listingId) sending its exact listed price as the value. The token lands in my wallet and the seller is paid in full — the market takes 0% commission.\n" +
+"- Cancelling: call cancel(listingId) on the market contract. The token returns to my wallet immediately.\n" +
+"\n" +
+"Do exactly this:\n" +
+"1. Carry out only the LIST / BUY / CANCEL lines I filled in. Skip every line marked 'none'.\n" +
+"2. List ONLY the token I named, at the price I named. Buy ONLY the listing ID I named — if its price has changed or it is no longer active, stop and tell me instead of buying. Cancel ONLY the listing ID I named, and only if it is mine.\n" +
+"3. Do NOT approve any other contract or address. Do NOT list, buy or cancel anything I didn't name. Do NOT sign anything else.\n" +
+"4. Report back per action: what you did, the token or listing ID, the price and fee paid, and the transaction hash.";
+    document.getElementById("marketPrompt").textContent = text;
+    document.getElementById("copyMarketPromptBtn").addEventListener("click", function () {
+      var done = function () {
+        document.getElementById("marketPromptStatus").textContent = "Prompt copied — paste it into your agent.";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(document.getElementById("marketPrompt"));
+        var s = window.getSelection();
+        s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand("copy"); } catch (e) {}
+        done();
+      }
+    });
+  })();
 </script>
 </body>
 </html>

@@ -24,9 +24,8 @@
       <a href="contracts.html">Contracts</a>
     </nav>
     <div class="net">BNB CHAIN · STAKING <b data-addr-short="staking">—</b></div>
+    <button class="btn ghost connectBtn" type="button">Connect Wallet</button>
   </header>
-
-  <div class="prelaunch">PRE-LAUNCH — the staking contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
 
   <div class="vault-hero">
     <div class="vault-art rise">
@@ -90,14 +89,27 @@
         every second it sits there — <b>1 to 30 PACK a day</b> depending on rarity. Rewards accrue
         continuously, not in epochs: <b>claim any time</b> without unstaking, and <b>unstake any
         time</b> — unstaking automatically claims everything the dragon has earned.</p>
+        <div class="stategrid">
+          <span>Your dragons: <b id="ssMine">connect wallet</b></span>
+          <span>Staked: <b id="ssStaked">—</b></span>
+          <span>Pending rewards: <b id="ssPending">—</b></span>
+        </div>
+        <div class="subh">Your dragons — in wallet</div>
+        <div class="toklist" id="myDragons"></div>
+        <div class="subh">Your dragons — in the vault</div>
+        <div class="toklist" id="myStaked"></div>
+        <div class="row">
+          <button class="btn ghost" id="claimAllBtn" type="button">Claim all rewards</button>
+        </div>
+        <div class="subh">By token ID</div>
         <div class="row">
           <input type="text" id="dragonId" placeholder="Dragon token ID" inputmode="numeric">
-          <a class="btn" id="stakeBtn" href="#" target="_blank" rel="noopener">Stake on BscScan</a>
-          <a class="btn ghost" id="claimBtn" href="#" target="_blank" rel="noopener">Claim</a>
-          <a class="btn ghost" id="unstakeBtn" href="#" target="_blank" rel="noopener">Unstake</a>
+          <button class="btn" id="stakeBtn" type="button">Stake</button>
+          <button class="btn ghost" id="claimBtn" type="button">Claim</button>
+          <button class="btn ghost" id="unstakeBtn" type="button">Unstake</button>
         </div>
-        <div class="fineprint">Two steps on BscScan: first <b>approve</b> the staking contract on the DRAGON PACK contract's write page, then call <b>stake</b> with your dragon's token ID on the staking contract's write page. The same page hosts <b>claim</b> / <b>claimAll</b> and <b>unstake</b>.</div>
-        <div class="status" id="stakeStatus"></div>
+        <div class="fineprint">Everything happens <b>right here</b>, signed by your own wallet. Staking asks for a one-time <b>approve</b> of the staking contract for that dragon, then calls <b>stake</b> — the page walks both steps for you. <b>Claim</b> pays one dragon's rewards, <b>claimAll</b> pays everything, and <b>unstake</b> returns the dragon and pays its rewards in the same transaction.</div>
+        <div class="status" id="stakeStatus" data-wallet-status></div>
       </div>
     </div>
   </div>
@@ -154,9 +166,136 @@
 
 </div>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="abis.js"></script>
+<script src="wallet.js"></script>
 <script>
-  wireConsole(["stakeBtn", "claimBtn", "unstakeBtn"], "stakeStatus", STAKING_ADDRESS,
-    "Staking opens at launch — contract not deployed yet.");
+  (function () {
+    var W = window.PackWallet;
+    var RARITY = ["Common", "Rare", "Epic", "Legendary"];
+
+    function tokRow(label, pendText) {
+      var d = document.createElement("div");
+      d.className = "tok";
+      var s = document.createElement("span");
+      s.className = "id"; s.textContent = label;
+      d.appendChild(s);
+      if (pendText) {
+        var p = document.createElement("span");
+        p.className = "pend"; p.textContent = pendText;
+        d.appendChild(p);
+      }
+      return d;
+    }
+    function rowBtn(text, ghost, fn) {
+      var b = document.createElement("button");
+      b.className = "btn" + (ghost ? " ghost" : "");
+      b.type = "button"; b.textContent = text;
+      b.addEventListener("click", fn);
+      return b;
+    }
+
+    async function refresh() {
+      var acct = W.account();
+      if (!acct) return;
+      try {
+        var prize = W.readContract(PRIZE_ADDRESS, PRIZE_ABI);
+        var staking = W.readContract(STAKING_ADDRESS, STAKING_ABI);
+        var dragons = await prize.tokensOfOwner(acct);
+        var staked = await staking.stakedOf(acct);
+        var pending = await staking.pendingOfUser(acct);
+        document.getElementById("ssMine").textContent = dragons.length.toString();
+        document.getElementById("ssStaked").textContent = staked.length.toString();
+        document.getElementById("ssPending").textContent = W.fmtPACK(pending) + " PACK";
+
+        var dl = document.getElementById("myDragons");
+        dl.innerHTML = "";
+        for (var i = 0; i < dragons.length; i++) {
+          (function (id) {
+            var row = tokRow("DRAGON #" + id.toString());
+            prize.rarityOf(id).then(function (r) {
+              var c = document.createElement("span");
+              c.textContent = RARITY[Number(r)] || "";
+              row.insertBefore(c, row.children[1] || null);
+            }).catch(function () {});
+            row.appendChild(rowBtn("Stake", false, function () { doStake(id); }));
+            dl.appendChild(row);
+          })(dragons[i]);
+        }
+        if (!dragons.length) dl.innerHTML = "<div class='fineprint'>No dragons in this wallet yet — open a pack first.</div>";
+
+        var sl = document.getElementById("myStaked");
+        sl.innerHTML = "";
+        for (var j = 0; j < staked.length; j++) {
+          (function (id) {
+            var row = tokRow("DRAGON #" + id.toString(), "… PACK pending");
+            staking.pendingOf(id).then(function (p) {
+              var el = row.querySelector(".pend");
+              if (el) el.textContent = W.fmtPACK(p) + " PACK pending";
+            }).catch(function () {});
+            row.appendChild(rowBtn("Claim", true, function () { doClaim(id); }));
+            row.appendChild(rowBtn("Unstake", true, function () { doUnstake(id); }));
+            sl.appendChild(row);
+          })(staked[j]);
+        }
+        if (!staked.length) sl.innerHTML = "<div class='fineprint'>Nothing staked yet.</div>";
+      } catch (e) { /* leave placeholders */ }
+    }
+
+    async function doStake(id) {
+      try {
+        var prize = await W.writeContract(PRIZE_ADDRESS, PRIZE_ABI);
+        var acct = W.account();
+        var approved = await prize.isApprovedForAll(acct, STAKING_ADDRESS);
+        if (!approved) {
+          var ga = await prize.getApproved(id).catch(function () { return null; });
+          if (!ga || ga.toLowerCase() !== STAKING_ADDRESS.toLowerCase()) {
+            await W.runTx("stakeStatus", "Approve dragon #" + id.toString(), prize.approve(STAKING_ADDRESS, id));
+          }
+        }
+        var staking = await W.writeContract(STAKING_ADDRESS, STAKING_ABI);
+        await W.runTx("stakeStatus", "Stake dragon #" + id.toString(), staking.stake(id));
+      } catch (e) { if (!document.getElementById("stakeStatus").textContent) W.setStatus("stakeStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+    async function doClaim(id) {
+      try {
+        var staking = await W.writeContract(STAKING_ADDRESS, STAKING_ABI);
+        await W.runTx("stakeStatus", "Claim rewards for dragon #" + id.toString(), staking.claim(id));
+      } catch (e) { if (!document.getElementById("stakeStatus").textContent) W.setStatus("stakeStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+    async function doUnstake(id) {
+      try {
+        var staking = await W.writeContract(STAKING_ADDRESS, STAKING_ABI);
+        await W.runTx("stakeStatus", "Unstake dragon #" + id.toString(), staking.unstake(id));
+      } catch (e) { if (!document.getElementById("stakeStatus").textContent) W.setStatus("stakeStatus", W.humanError(e), "bad"); }
+      refresh();
+    }
+    function manualId() {
+      var v = document.getElementById("dragonId").value.trim();
+      if (!/^\d+$/.test(v)) { W.setStatus("stakeStatus", "Enter a dragon token ID first.", "bad"); return null; }
+      return BigInt(v);
+    }
+    async function needWallet() {
+      if (W.account()) return true;
+      try { await W.connect(); return true; }
+      catch (e) { W.setStatus("stakeStatus", W.humanError(e), "bad"); return false; }
+    }
+
+    document.addEventListener("wallet:connected", refresh);
+    document.getElementById("stakeBtn").addEventListener("click", async function () { if (await needWallet()) { var id = manualId(); if (id !== null) doStake(id); } });
+    document.getElementById("claimBtn").addEventListener("click", async function () { if (await needWallet()) { var id = manualId(); if (id !== null) doClaim(id); } });
+    document.getElementById("unstakeBtn").addEventListener("click", async function () { if (await needWallet()) { var id = manualId(); if (id !== null) doUnstake(id); } });
+    document.getElementById("claimAllBtn").addEventListener("click", async function () {
+      if (!(await needWallet())) return;
+      try {
+        var staking = await W.writeContract(STAKING_ADDRESS, STAKING_ABI);
+        await W.runTx("stakeStatus", "Claim all rewards", staking.claimAll());
+      } catch (e) { if (!document.getElementById("stakeStatus").textContent) W.setStatus("stakeStatus", W.humanError(e), "bad"); }
+      refresh();
+    });
+  })();
 
   (function () {
     var staking = (typeof STAKING_ADDRESS !== "undefined" && STAKING_ADDRESS && STAKING_ADDRESS !== "TBD_NOT_DEPLOYED")

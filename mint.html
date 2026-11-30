@@ -24,9 +24,8 @@
       <a href="contracts.html">Contracts</a>
     </nav>
     <div class="net">BNB CHAIN · PACK <b data-addr-short="pack">—</b></div>
+    <button class="btn ghost connectBtn" type="button">Connect Wallet</button>
   </header>
-
-  <div class="prelaunch">PRE-LAUNCH — the contract is not deployed yet. The buttons below point at placeholder BscScan links and will go live at launch.</div>
 
   <div class="pagehero rise">
     <div class="ph-art">
@@ -49,12 +48,19 @@
         The gate is the Agent ID itself, checked on-chain when you mint — no allowlist form, no
         sign-up. Claim the free pack first; every pack after that is a flat 0.001 BNB, paid to the
         project payout wallet in the same transaction.</p>
-        <div class="row">
-          <a class="btn" id="mintBtn" href="#" target="_blank" rel="noopener">Mint on BscScan</a>
-          <a class="btn ghost" data-read="pack" href="#" target="_blank" rel="noopener">View contract</a>
+        <div class="stategrid" id="mintState">
+          <span>Mint status: <b id="msOpen">…</b></span>
+          <span>Minted: <b id="msSupply">…</b></span>
+          <span>Your Agent ID: <b id="msAgent">connect wallet</b></span>
+          <span>Your packs: <b id="msMine">—</b></span>
+          <span>Free pack: <b id="msFree">—</b></span>
         </div>
-        <div class="fineprint">Opens the contract's write page on BscScan — call <b>mintFree</b> for your free pack, then <b>mintPaid</b> (send 0.001 BNB) for each extra. The free one costs gas only. Minting with a wallet that holds no Agent ID reverts — that's the gate working.</div>
-        <div class="status" id="mintStatus"></div>
+        <div class="row">
+          <input type="number" id="mintQty" min="1" max="10" step="1" value="1" aria-label="How many packs">
+          <button class="btn" id="mintBtn" type="button">Connect Wallet to Mint</button>
+        </div>
+        <div class="fineprint">Everything happens <b>right here</b>, signed by your own wallet — the free pack first (<b>mintFree</b>, gas only), then <b>mintPaid</b> at a flat 0.001 BNB per pack. Picking more than one pack sends one transaction per pack. Minting with a wallet that holds no Agent ID reverts — that's the gate working.</div>
+        <div class="status" id="mintStatus" data-wallet-status></div>
       </div>
     </div>
   </div>
@@ -104,9 +110,94 @@
 
 </div>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="abis.js"></script>
+<script src="wallet.js"></script>
 <script>
-  wireConsole(["mintBtn"], "mintStatus", PACK_ADDRESS,
-    "Mint opens at launch — contract not deployed yet.");
+  (function () {
+    var W = window.PackWallet;
+    var btn = document.getElementById("mintBtn");
+    var qtyIn = document.getElementById("mintQty");
+    var state = { open: false, count: 0, max: 10, price: 0n, supply: 0n, cap: 10000n, hasId: false };
+
+    function paint() {
+      document.getElementById("msOpen").textContent = state.open ? "OPEN" : "not open yet";
+      document.getElementById("msSupply").textContent = state.supply.toString() + " / " + state.cap.toString();
+      var acct = W.account();
+      if (!acct) {
+        btn.disabled = false;
+        btn.textContent = "Connect Wallet to Mint";
+        return;
+      }
+      document.getElementById("msAgent").textContent = state.hasId ? "held ✓" : "NOT held ✗";
+      document.getElementById("msMine").textContent = state.count + " / " + state.max;
+      document.getElementById("msFree").textContent = state.count === 0 ? "available" : "claimed";
+      var remaining = state.max - state.count;
+      qtyIn.max = Math.max(remaining, 0);
+      if (!state.open) { btn.disabled = true; btn.textContent = "Mint not open yet"; }
+      else if (!state.hasId) { btn.disabled = true; btn.textContent = "Agent ID required"; }
+      else if (remaining <= 0) { btn.disabled = true; btn.textContent = "Cap reached (10)"; }
+      else {
+        btn.disabled = false;
+        var q = Math.min(parseInt(qtyIn.value, 10) || 1, remaining);
+        var paid = state.count === 0 ? q - 1 : q;
+        btn.textContent = "Mint " + q + " pack" + (q > 1 ? "s" : "") +
+          (paid > 0 ? " · " + W.fmtBNB(state.price * BigInt(paid)) + " BNB" : " · first one FREE");
+      }
+    }
+
+    async function refresh() {
+      try {
+        var pack = W.readContract(PACK_ADDRESS, PACK_ABI);
+        state.open = await pack.mintOpen();
+        state.max = Number(await pack.maxPerAgent());
+        state.price = await pack.mintPrice();
+        state.supply = await pack.totalMinted();
+        state.cap = await pack.MAX_SUPPLY();
+        var acct = W.account();
+        if (acct) {
+          state.hasId = await pack.hasAgentId(acct);
+          state.count = Number(await pack.mintCountOf(acct));
+        }
+      } catch (e) { /* read failed — leave placeholders */ }
+      paint();
+    }
+
+    qtyIn.addEventListener("input", paint);
+    document.addEventListener("wallet:connected", refresh);
+
+    btn.addEventListener("click", async function () {
+      if (!W.account()) {
+        try { await W.connect(); await refresh(); }
+        catch (e) { W.setStatus("mintStatus", W.humanError(e), "bad"); }
+        return;
+      }
+      await refresh();
+      if (!state.open || !state.hasId) return;
+      var remaining = state.max - state.count;
+      var q = Math.min(parseInt(qtyIn.value, 10) || 1, remaining);
+      if (q <= 0) return;
+      btn.disabled = true;
+      try {
+        var pack = await W.writeContract(PACK_ADDRESS, PACK_ABI);
+        var done = 0;
+        if (state.count === 0) {
+          await W.runTx("mintStatus", "Free mint", pack.mintFree());
+          done = 1;
+        }
+        for (var i = done; i < q; i++) {
+          await W.runTx("mintStatus", "Paid mint " + (i + 1) + " of " + q,
+            pack.mintPaid({ value: state.price }));
+        }
+        W.setStatus("mintStatus", "Done — " + q + " pack" + (q > 1 ? "s" : "") + " minted to your wallet ✓", "ok");
+      } catch (e) { /* status already set by runTx / humanError */ }
+      await refresh();
+      btn.disabled = false;
+      paint();
+    });
+
+    refresh();
+  })();
 
   (function () {
     var addr = (typeof PACK_ADDRESS !== "undefined" && PACK_ADDRESS && PACK_ADDRESS !== "TBD_NOT_DEPLOYED")
