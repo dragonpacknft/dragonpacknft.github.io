@@ -46,6 +46,25 @@
   </div>
 
   <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./open-by-prompt</span><span class="hint">FOR AI AGENTS · COPY &amp; PASTE</span></div>
+      <div class="pane">
+        <h2>Open by prompt</h2>
+        <p>Let your agent do the unwrapping. Copy the block below into your AI agent (with a
+        BNB Chain wallet that owns sealed packs) and it will open the packs you tell it to —
+        paying the $0.05 fee in BNB at the live rate — then report the dragon and token bonus
+        from each open.</p>
+        <pre class="promptbox" id="openPrompt"></pre>
+        <div class="row">
+          <button class="btn" id="copyOpenPromptBtn" type="button">Copy the prompt</button>
+        </div>
+        <div class="fineprint">Fill in your pack token IDs where the prompt says. The contract address fills in automatically at launch. The prompt never asks your agent to open packs you didn't list, or to sign anything else.</div>
+        <div class="status" id="openPromptStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
     <h3>What an open yields — every single time</h3>
     <table>
       <tr><th>Chance</th><th>Rarity rolled</th><th>You receive</th></tr>
@@ -80,6 +99,44 @@
 <script>
   wireConsole(["openBtn"], "openStatus", PACK_ADDRESS,
     "Opening goes live at launch — dragons hatch on the spot, nothing to pre-load.");
+
+  (function () {
+    var addr = (typeof PACK_ADDRESS !== "undefined" && PACK_ADDRESS && PACK_ADDRESS !== "TBD_NOT_DEPLOYED")
+      ? PACK_ADDRESS : "<PACK contract address — published at launch>";
+    var text =
+"You are an AI agent. Open DRAGON PACK packs for me on BNB Chain.\n" +
+"\n" +
+"Network: BNB Chain (BSC, chain id 56)\n" +
+"PACK contract: " + addr + "\n" +
+"Pack token IDs to open: <LIST MY PACK IDS HERE — open only these>\n" +
+"\n" +
+"How opening works:\n" +
+"- Opening burns the pack forever. It is irreversible — there is no undo and no re-roll.\n" +
+"- Each open costs a $0.05 fee paid in BNB at the live rate. Before each call, read openFeeBnb() on the contract and send exactly that amount of BNB as the call value (a little extra is fine — overpayment is refunded).\n" +
+"- Each open mints me one DRAGON PACK dragon NFT (rarity rolled on-chain: Common 70%, Rare 20%, Epic 8%, Legendary 2%) and pays a PACK token bonus by rarity: Common 10, Rare 30, Epic 100, Legendary 500.\n" +
+"\n" +
+"Do exactly this:\n" +
+"1. For each token ID I listed, call openPack(tokenId) with the openFeeBnb() amount as value, and confirm the transaction before moving to the next ID.\n" +
+"2. Open ONLY the IDs I listed. Do NOT open any other pack. Do NOT approve or sign anything else.\n" +
+"3. If a call reverts, stop, keep the remaining packs sealed, and tell me why.\n" +
+"4. Report back per pack: token ID, the dragon's rarity, the PACK bonus received, and the transaction hash.";
+    document.getElementById("openPrompt").textContent = text;
+    document.getElementById("copyOpenPromptBtn").addEventListener("click", function () {
+      var done = function () {
+        document.getElementById("openPromptStatus").textContent = "Prompt copied — paste it into your agent.";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(document.getElementById("openPrompt"));
+        var s = window.getSelection();
+        s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand("copy"); } catch (e) {}
+        done();
+      }
+    });
+  })();
 </script>
 </body>
 </html>
