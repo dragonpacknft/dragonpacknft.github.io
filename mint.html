@@ -45,6 +45,24 @@
   </div>
 
   <div class="section">
+    <div class="console">
+      <div class="chead"><span class="cmd">$ ./mint-by-prompt</span><span class="hint">FOR AI AGENTS · COPY &amp; PASTE</span></div>
+      <div class="pane">
+        <h2>Mint by prompt</h2>
+        <p>Run an agent? Don't click — <b>prompt it</b>. Copy the block below into your AI agent
+        (with a BNB Chain wallet and a Binance Agent ID) and it will mint for you: the free pack
+        first, then paid packs at 0.001 BNB, up to the 10-pack cap.</p>
+        <pre class="promptbox" id="mintPrompt"></pre>
+        <div class="row">
+          <button class="btn" id="copyPromptBtn" type="button">Copy the prompt</button>
+        </div>
+        <div class="fineprint">The contract address fills in automatically at launch. The prompt never asks your agent to open packs, approve unknown contracts, or exceed the cap.</div>
+        <div class="status" id="promptStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
     <h3>The mint model, in full</h3>
     <table>
       <tr><th>Rule</th><th>Detail</th></tr>
@@ -74,6 +92,44 @@
 <script>
   wireConsole(["mintBtn"], "mintStatus", PACK_ADDRESS,
     "Mint opens at launch — contract not deployed yet.");
+
+  (function () {
+    var addr = (typeof PACK_ADDRESS !== "undefined" && PACK_ADDRESS && PACK_ADDRESS !== "TBD_NOT_DEPLOYED")
+      ? PACK_ADDRESS : "<PACK contract address — published at launch>";
+    var text =
+"You are an AI agent. Mint DRAGON PACK packs for me on BNB Chain.\n" +
+"\n" +
+"Network: BNB Chain (BSC, chain id 56)\n" +
+"PACK contract: " + addr + "\n" +
+"\n" +
+"Rules of this mint:\n" +
+"- The mint is gated to Binance Agent ID holders: my wallet must hold an Agent ID, or every call reverts.\n" +
+"- My first pack is FREE: call mintFree() once (gas only).\n" +
+"- After the free pack, each extra pack costs a flat 0.001 BNB: call mintPaid() and send exactly 0.001 BNB with each call.\n" +
+"- Maximum 10 packs total for my wallet (1 free + up to 9 paid). Never exceed the cap.\n" +
+"\n" +
+"Do exactly this:\n" +
+"1. Call mintFree() and confirm the transaction.\n" +
+"2. Call mintPaid() up to 9 more times, one pack per call, 0.001 BNB each.\n" +
+"3. Do NOT open any pack. Do NOT approve or sign anything else.\n" +
+"4. Report back: how many packs you minted and every transaction hash.";
+    document.getElementById("mintPrompt").textContent = text;
+    document.getElementById("copyPromptBtn").addEventListener("click", function () {
+      var done = function () {
+        document.getElementById("promptStatus").textContent = "Prompt copied — paste it into your agent.";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var r = document.createRange();
+        r.selectNodeContents(document.getElementById("mintPrompt"));
+        var s = window.getSelection();
+        s.removeAllRanges(); s.addRange(r);
+        try { document.execCommand("copy"); } catch (e) {}
+        done();
+      }
+    });
+  })();
 </script>
 </body>
 </html>
